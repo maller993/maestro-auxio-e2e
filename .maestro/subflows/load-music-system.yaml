@@ -1,5 +1,8 @@
 appId: org.oxycblt.auxio
 ---
+- extendedWaitUntil:
+    visible: "Music sources"
+    timeout: 15000
 - tapOn: "Music sources"
 - tapOn: "System"
 - tapOn: "Save"
