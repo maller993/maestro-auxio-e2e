@@ -9,7 +9,11 @@ for f in .maestro/[0-9]*.yaml; do
     ./scripts/setup-emulator.sh "$fixture" || { echo "No se pudo preparar '$fixture'"; failed=$((failed+1)); continue; }
   fi
   echo ">> $f"
-  maestro test "$f" || failed=$((failed+1))
+  if ! maestro test "$f"; then
+  failed=$((failed+1))
+  mkdir -p screenshots
+  adb exec-out screencap -p > "screenshots/fail-$(basename "$f" .yaml).png" || true
+fi
 done
 echo "Flows fallidos: $failed"
 exit $failed
