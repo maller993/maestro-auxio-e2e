@@ -49,6 +49,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_8
+          ram-size: 4096M
+          heap-size: 576M
           script: |
             adb install -r auxio.apk
             ./scripts/run-all.sh
