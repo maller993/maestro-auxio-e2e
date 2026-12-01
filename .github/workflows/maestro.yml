@@ -53,6 +53,7 @@ jobs:
           heap-size: 576M
           script: |
             adb install -r auxio.apk
+            adb shell settings put global hide_error_dialogs 1
             ./scripts/run-all.sh
 
       - name: Subir resultados de Maestro
