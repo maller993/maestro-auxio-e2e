@@ -2,6 +2,9 @@ appId: org.oxycblt.auxio
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "Songs"
+    timeout: 30000
 - assertVisible: "Songs"
 - assertVisible: "Albums"
 - assertVisible: "Artists"
@@ -9,7 +12,3 @@ appId: org.oxycblt.auxio
 - assertVisible: "Playlists"
 - assertVisible: "Your songs will show up here."
 - assertVisible: "Music sources"
-
-- extendedWaitUntil:
-    visible: "Songs"
-    timeout: 30000
