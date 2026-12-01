@@ -2,3 +2,7 @@ appId: org.oxycblt.auxio
 ---
 - launchApp:
     clearState: true
+    
+- extendedWaitUntil:
+    visible: "Songs"
+    timeout: 30000
