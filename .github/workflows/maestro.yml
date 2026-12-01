@@ -58,5 +58,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: maestro-results
-          path: ~/.maestro/tests
-          if-no-files-found: ignore
+          path: |
+            ~/.maestro/tests
+            screenshots
