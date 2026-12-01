@@ -2,6 +2,9 @@ appId: org.oxycblt.auxio
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "Songs"
+    timeout: 30000
 - tapOn: "Music sources"
 - assertVisible: "Load from"
 - assertVisible: "File picker"
@@ -13,3 +16,5 @@ appId: org.oxycblt.auxio
 - assertVisible: "Save"
 - tapOn: "Cancel"
 - assertVisible: "Your songs will show up here."
+
+
