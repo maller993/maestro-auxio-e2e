@@ -4,7 +4,7 @@
 # Cada flow se reintenta una vez: el emulador de CI a veces tarda en pintar la app.
 set -u
 failed=0
-mkdir -p screenshots maestro-debug
+mkdir -p screenshots maestro-debug reports
 for f in .maestro/[0-9]*.yaml; do
   name=$(basename "$f" .yaml)
   fixture=$(grep -m1 '^# fixture:' "$f" | sed 's/^# fixture: *//' || true)
@@ -13,13 +13,16 @@ for f in .maestro/[0-9]*.yaml; do
   fi
   echo ">> $f"
   adb logcat -c || true
-  if ! maestro test --debug-output "maestro-debug/$name" "$f"; then
+   if ! maestro test --format junit --output "reports/$name.xml" --debug-output "maestro-debug/$name" "$f"; then
     echo "Falló $f, reintentando una vez..."
-    if ! maestro test --debug-output "maestro-debug/$name-retry" "$f"; then
+    if ! maestro test --format junit --output "reports/$name-retry.xml" --debug-output "maestro-debug/$name-retry" "$f"; then
       failed=$((failed+1))
       adb exec-out screencap -p > "screenshots/fail-$name.png" || true
       adb logcat -d > "screenshots/logcat-$name.txt" || true
       adb shell pidof org.oxycblt.auxio > "screenshots/pid-$name.txt" || echo "app NO esta corriendo" > "screenshots/pid-$name.txt"
+    else
+      echo "$name" >> reports/flaky.txt
+      adb logcat -d > "screenshots/logcat-$name-flaky.txt" || true
     fi
   fi
 done
