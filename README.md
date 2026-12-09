@@ -1,5 +1,7 @@
 # E2E Android con Maestro sobre Auxio
 
+[![Maestro E2E Tests](https://github.com/maller993/maestro-auxio-e2e/actions/workflows/maestro.yml/badge.svg)](https://github.com/maller993/maestro-auxio-e2e/actions)
+
 **María Aller** · QA Automation Engineer (SR) · [LinkedIn](https://www.linkedin.com/in/maria-aller/) · [aller.maru@gmail.com](mailto:aller.maru@gmail.com)
 
 ## Sobre este proyecto
