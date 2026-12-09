@@ -1,118 +1,113 @@
-# E2E web con Playwright: login con 2FA por email
-
-[![E2E Tests](https://github.com/maller993/playwright-2fa-e2e/actions/workflows/e2e.yml/badge.svg)](https://github.com/maller993/playwright-2fa-e2e/actions)
+# E2E Android con Maestro sobre Auxio
 
 **María Aller** · QA Automation Engineer (SR) · [LinkedIn](https://www.linkedin.com/in/maria-aller/) · [aller.maru@gmail.com](mailto:aller.maru@gmail.com)
 
 ## Sobre este proyecto
 
-Suite de pruebas E2E con **Playwright + TypeScript** para un flujo de login con **doble factor de autenticación por email**: el test dispara el login, lee el código de 6 dígitos desde un buzón real (Mailpit) y completa el flujo, como lo haría un usuario.
+Tests end-to-end de Android con [Maestro](https://maestro.dev/) sobre [Auxio](https://github.com/OxygenCobalt/Auxio), un reproductor de música open source (GPLv3).
 
-> La app que se prueba es una **demo mínima creada solo para este portfolio**. No es código de ningún empleador: reproduce el tipo de flujo que automatizo en el trabajo (2FA con validación de códigos por email) sin exponer nada privado.
-
-### Qué demuestra
-
-- Automatización de un flujo **multi-sistema**: navegador + servidor SMTP + API del buzón.
-- Tests **independientes y paralelizables**: cada test usa un usuario (email) único.
-- **Sin esperas fijas** para sincronizar: el código del email se espera con `expect.poll`.
-- **Page Object Model** con locators accesibles (`getByRole`, `getByLabel`), sin selectores CSS frágiles.
-- **Casos negativos y de seguridad**, no solo el camino feliz.
-- Ejecución en **CI** (GitHub Actions) con Mailpit como service container y reporte HTML como artifact.
+Elegí Auxio porque funciona sin conexión, sin cuenta y sin servidores externos: los tests solo pueden fallar por la app o por el test, no por factores ajenos. Auxio es un proyecto de terceros y este repositorio no tiene relación con sus autores ni incluye su APK.
 
 ## Stack
 
 | Herramienta | Rol |
 | --- | --- |
-| Playwright | Framework de automatización E2E |
-| TypeScript | Tipado estático y mejor DX |
-| Node.js 20+ | Entorno de ejecución |
-| Mailpit | Buzón SMTP local con API HTTP, donde se lee el código |
-| Express + Nodemailer | App demo con login y 2FA por email |
-| Docker | Levantar Mailpit en local y en CI |
-| GitHub Actions | Integración continua |
+| Maestro 2.12.1 | Framework de automatización E2E mobile |
+| Emulador Android API 34 (Pixel 8) | Entorno de ejecución |
+| adb | Preparación del emulador (carga de fixtures) |
+| Bash | Scripts de preparación y ejecución de la suite |
+| Auxio 4.1.5 | App bajo prueba |
 
-## Arquitectura
+## Flows cubiertos
 
-![Arquitectura del E2E con 2FA](./assets/mermaid-diagram.png)
-
-## Escenarios cubiertos
-
-| # | Escenario | Resultado esperado |
-| --- | --- | --- |
-| 1 | Login con el código recibido por email | Accede al dashboard |
-| 2 | Formato del email de verificación | Asunto correcto y código de 6 dígitos |
-| 3 | Código incorrecto | Error con los intentos restantes |
-| 4 | 3 códigos incorrectos | Intento bloqueado; el código real ya no sirve |
-| 5 | Reenviar el código | El código anterior queda invalidado |
-| 6 | Credenciales inválidas | Error y **no** se envía ningún email |
-| 7 | Ruta protegida sin sesión | Redirige al login |
-| 8 | Cerrar sesión | Vuelve al login y la ruta queda protegida |
-
-### Reglas de la app demo
-
-- Cualquier email `@demo.test` con la contraseña `Passw0rd!` es un usuario válido.
-- El código es de 6 dígitos y vence a los 5 minutos.
-- 3 códigos incorrectos bloquean el intento.
-- Reenviar el código invalida el anterior.
+| Flow | Qué verifica |
+| --- | --- |
+| `01-launch` | La app abre con datos limpios |
+| `02-empty-state` | Usuario nuevo: pestañas Songs, Albums, Artists, Genres y Playlists, mensaje de biblioteca vacía y botón de fuentes |
+| `03-music-sources-dialog` | El diálogo "Music sources" muestra sus elementos y al cancelar vuelve al estado anterior sin cambios |
+| `04-music-sources-modes` | Con "No folders", Save está deshabilitado. Al elegir System, la sección de carpetas desaparece y Save se habilita. Al volver a File picker, todo se restaura |
+| `05-load-music-system` | Carga de música en la biblioteca usando la fuente System |
+| `06-library-tabs-without-metadata` | Las pestañas de la biblioteca con un archivo de audio sin metadatos |
+| `07-playback-bar` | Estado de la barra de reproducción al reproducir |
 
 ## Estructura
 
 ```
-playwright-2fa-e2e/
-├── demo-app/                 # App demo: login + 2FA por email (Express + Nodemailer)
-├── tests/
-│   ├── pages/                # Page Objects (login, verificación, dashboard)
-│   ├── helpers/mailpit.ts    # Cliente de la API de Mailpit (espera y lee el código)
-│   ├── fixtures.ts           # Fixtures: usuario único, page objects, mailpit
-│   └── 2fa-login.spec.ts     # Los 8 escenarios
-├── global-setup.ts           # Falla con un mensaje claro si Mailpit no está levantado
-├── docker-compose.yml        # Mailpit
-├── playwright.config.ts
-└── .github/workflows/e2e.yml # CI
+maestro-auxio-e2e/
+├── .maestro/
+│   ├── subflows/                      # pasos reutilizables entre flows
+│   ├── 01-launch.yaml
+│   ├── 02-empty-state.yaml
+│   ├── 03-music-sources-dialog.yaml
+│   ├── 04-music-sources-modes.yaml
+│   ├── 05-load-music-system.yaml
+│   ├── 06-library-tabs-without-metadata.yaml
+│   └── 07-playback-bar.yaml
+├── fixtures/                          # audios de prueba con metadatos controlados
+├── scripts/
+│   ├── setup-emulator.sh              # deja en el emulador solo el fixture indicado
+│   └── run-all.sh                     # corre todos los flows en orden
+└── README.md
 ```
 
 ## Cómo correrlo
 
-Requisitos: **Node.js 20+** y Mailpit (con Docker o instalado directamente).
+### Requisitos
+
+- Java 17 o superior
+- Maestro 2.12.1
+- Android SDK Platform-Tools (`adb`)
+- Emulador Android API 34 (Pixel 8)
+- Auxio 4.1.5 instalado en el emulador (APK desde las releases del proyecto)
+
+### Comandos
 
 ```bash
-# 1. Clonar e instalar dependencias y el navegador
-git clone https://github.com/maller993/playwright-2fa-e2e.git
-cd playwright-2fa-e2e
-npm install
-npx playwright install chromium
+# Con el emulador encendido
 
-# 2. Levantar el buzón de email local (Mailpit)
-# Opción A: Docker
-npm run mail:up
-# Opción B: instalación directa (Mac/Linux)
-sudo bash < <(curl -sL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh)
-mailpit
+# Toda la suite (prepara el emulador automáticamente según cada flow)
+./scripts/run-all.sh
 
-# 3. Correr los tests (la app demo se levanta sola)
-npm test
+# Un flow suelto
+maestro test .maestro/02-empty-state.yaml
 
-# 4. Ver el reporte HTML
-npm run report
+# Preparar el emulador a mano con un fixture
+./scripts/setup-emulator.sh no-metadata      # audio sin metadatos
+./scripts/setup-emulator.sh full-metadata    # audio con metadatos completos
 ```
 
-Mientras corrés los tests podés ver los emails reales en [http://localhost:8025](http://localhost:8025). Para apagar el buzón (Docker): `npm run mail:down`.
+## Datos de prueba (fixtures)
+
+Los flows que necesitan música no dependen de lo que haya en el emulador: usan archivos de audio propios, versionados en `fixtures/`, para que cada corrida parta exactamente del mismo estado.
+
+| Fixture | Para qué sirve |
+| --- | --- |
+| `no-metadata.mp3` | Audio sin etiquetas, para verificar cómo Auxio muestra una canción sin título, artista ni álbum |
+| `full-metadata.mp3` | Audio con metadatos completos, para el caso normal |
+
+`scripts/setup-emulator.sh` deja en `/sdcard/Music` **únicamente** el fixture pedido: borra la música anterior, avisa a Android para que la saque de su índice, copia el archivo nuevo y lo indexa. Así un flow nunca ve restos del anterior.
+
+### Cómo se asocia un fixture a un flow
+
+Un flow declara el fixture que necesita con un comentario en una de sus primeras líneas:
+
+```yaml
+# fixture: no-metadata
+```
+
+`run-all.sh` lee ese comentario y prepara el emulador antes de correr el flow. Si la preparación falla, el flow se cuenta como fallido y la suite sigue con el siguiente.
 
 ## Decisiones de diseño
 
-- **Un email único por test, en lugar de vaciar el buzón.** Vaciar el buzón antes de cada test rompe la ejecución en paralelo: un test borraría los mensajes de otro. Con direcciones únicas (`qa-xxxxxxxx@demo.test`) cada test lee solo lo suyo.
-- **`expect.poll` en lugar de `sleep`.** El email llega de forma asíncrona. Se consulta el buzón con reintentos y un timeout acotado: el test avanza apenas llega el mensaje y falla con un mensaje claro si no llega.
-- **Una única espera fija, aislada y documentada.** Probar que *no* llega un email obliga a esperar un tiempo acotado (`expectNoMail`). Está en el helper, explicada, y es la única de toda la suite.
-- **Locators por rol y label.** Reflejan cómo un usuario (o un lector de pantalla) encuentra los elementos y sobreviven a cambios de estilos o de estructura del DOM.
-- **Los tests no conocen el código del servidor.** Solo interactúan por UI y por el buzón, igual que en un sistema real.
-
-## Próximos pasos
-
-- Cobertura de expiración del código (requiere controlar el TTL del servidor en test).
-- Pruebas de accesibilidad del flujo (`@axe-core/playwright`).
-- Ejecución en múltiples navegadores.
+- **Estado limpio en cada flow:** todos arrancan con `clearState: true`, así ningún test depende del resultado de otro.
+- **Textos visibles en vez de coordenadas:** los flows buscan elementos por el texto que ve el usuario, lo que los hace legibles y resistentes a cambios de layout.
+- **Se prueba comportamiento, no solo presencia:** por ejemplo, el estado habilitado o deshabilitado de un botón según el contexto.
+- **Fixtures reproducibles:** el entorno se prepara por script, no a mano, y el audio de prueba vive en el repo.
+- **Ejecución secuencial:** los flows comparten un único emulador, así que `run-all.sh` los corre de a uno y en orden. Si uno falla, sigue con el resto e informa al final cuántos fallaron.
+- **Límite conocido de Maestro:** no puede verificar que el audio suene. Los tests de reproducción validan el estado de la interfaz (título, botón de pausa, progreso).
+- **Limitación del script:** `setup-emulator.sh` asume nombres de archivo sin espacios.
 
 ## Otros proyectos
 
 - [playwright-api-testing](https://github.com/maller993/playwright-api-testing): tests de API REST con Playwright y TypeScript, con CI en GitHub Actions.
-- [maestro-auxio-e2e](https://github.com/maller993/maestro-auxio-e2e): E2E Android con Maestro sobre Auxio, un reproductor de música open source.
+- [playwright-2fa-e2e](https://github.com/maller993/playwright-2fa-e2e): E2E web de un login con 2FA por email, leyendo el código desde un buzón real (Mailpit).
