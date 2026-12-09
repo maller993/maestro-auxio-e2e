@@ -62,7 +62,9 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: maestro-results
+          if-no-files-found: warn
           path: |
-            ~/.maestro/tests
-            screenshots
-            maestro-debug
+            reports/
+            screenshots/
+            maestro-debug/
+            ~/.maestro/tests/
