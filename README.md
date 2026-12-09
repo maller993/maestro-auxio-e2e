@@ -2,8 +2,9 @@
 
 Tests end-to-end de Android con [Maestro](https://maestro.dev/) sobre [Auxio](https://github.com/OxygenCobalt/Auxio), un reproductor de música open source (GPLv3).
 
-**Maru Aller** · QA Automation Engineer
+María Aller · QA Automation Engineer (SR) QA enfocada en testing de APIs y automatización mobile, con experiencia en diseño de estrategias de testing y detección de bugs críticos.
 
+[LinkedIn](https://www.linkedin.com/in/maria-aller/) · [aller.maru@gmail.com](mailto:aller.maru@gmail.com)
 ## Sobre este proyecto
 
 Elegí Auxio porque funciona sin conexión, sin cuenta y sin servidores externos: los tests solo pueden fallar por la app o por el test, no por factores ajenos. Auxio es un proyecto de terceros y este repositorio no tiene relación con sus autores ni incluye su APK.
